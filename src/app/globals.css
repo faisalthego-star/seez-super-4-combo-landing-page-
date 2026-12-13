@@ -620,7 +620,8 @@ textarea {
 }
 
 .order-card input,
-.order-card textarea {
+.order-card textarea,
+.order-card select {
   width: 100%;
   border: 1px solid rgba(255,255,255,.1);
   border-radius: 3px;
@@ -641,8 +642,14 @@ textarea {
   padding: 12px 14px;
 }
 
+.order-card select {
+  height: 48px;
+  padding: 0 14px;
+}
+
 .order-card input:focus,
-.order-card textarea:focus {
+.order-card textarea:focus,
+.order-card select:focus {
   border-color: var(--orange);
   box-shadow: 0 0 0 3px rgba(255,173,16,.08);
 }

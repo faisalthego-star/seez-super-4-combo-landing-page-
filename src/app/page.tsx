@@ -17,6 +17,7 @@ export default function Home() {
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(defaultSiteSettings);
   const [confirmation, setConfirmation] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
 
   useEffect(() => {
     fetch("/api/content", { cache: "no-store" })
@@ -37,36 +38,35 @@ export default function Home() {
       name: String(formData.get("name") || ""),
       phone: String(formData.get("phone") || ""),
       address: String(formData.get("address") || ""),
+      quantity: Number(formData.get("quantity") || 1),
       product: siteSettings.productName,
-      price: siteSettings.price,
-      quantity: 1,
-      payment: "Cash on Delivery",
-      delivery: "Free",
     };
 
     setSubmitting(true);
 
-    const whatsappTab = window.open("about:blank", "_blank");
     let orderNumber = "";
+    let orderError = "";
     try {
       const response = await fetch("/api/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(order),
       });
-      if (response.ok) {
-        const result = await response.json() as { orderNumber?: string };
-        orderNumber = result.orderNumber || "";
+      const result = await response.json() as { orderNumber?: string; error?: string };
+      if (!response.ok) {
+        throw new Error(result.error || "অর্ডারটি সেভ করা যায়নি");
       }
-    } catch {
-      // WhatsApp remains the manual order fallback if server storage is unavailable.
+      orderNumber = result.orderNumber || "";
+    } catch (error) {
+      orderError = error instanceof Error ? error.message : "অর্ডারটি সেভ করা যায়নি";
     }
 
     const message = [
       "আসসালামু আলাইকুম, আমি এই অর্ডারটি কনফার্ম করতে চাই:",
       "",
       `*Product:* ${order.product}`,
-      `*Price:* ৳${order.price}`,
+      `*Quantity:* ${order.quantity} box${order.quantity > 1 ? "es" : ""}`,
+      `*Total:* ৳${siteSettings.price * order.quantity}`,
       `*Name:* ${order.name}`,
       `*Phone:* ${order.phone}`,
       `*Address:* ${order.address}`,
@@ -75,13 +75,13 @@ export default function Home() {
       "*Delivery:* Free",
     ].join("\n");
 
-    const whatsappLink = `https://wa.me/${siteSettings.whatsappNumber}?text=${encodeURIComponent(message)}`;
-    setWhatsappUrl(whatsappLink);
-    if (whatsappTab) whatsappTab.location.replace(whatsappLink);
+    setWhatsappUrl(
+      `https://wa.me/${siteSettings.whatsappNumber}?text=${encodeURIComponent(message)}`,
+    );
     setConfirmation(
       orderNumber
-        ? `অর্ডারটি সেভ হয়েছে। আপনার Order ID: ${orderNumber}`
-        : "অর্ডারটি সার্ভারে সেভ হয়নি। WhatsApp-এ মেসেজ পাঠিয়ে অর্ডারটি নিশ্চিত করুন।",
+        ? `অর্ডারটি কনফার্ম হয়েছে। আপনার Order ID: ${orderNumber}`
+        : `অর্ডারটি সার্ভারে সেভ হয়নি: ${orderError}। চাইলে WhatsApp-এ মেসেজ পাঠিয়ে অর্ডারটি নিশ্চিত করুন।`,
     );
     setSubmitting(false);
     setSubmitted(true);
@@ -194,9 +194,9 @@ export default function Home() {
           {submitted ? (
             <div className="success">
               <div className="success-icon">✓</div>
-              <h3>অর্ডার আপডেট</h3>
-              <p>{confirmation}</p>
-              {whatsappUrl && <a className="whatsapp-order-link" href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp-এ অর্ডার পাঠান ↗</a>}
+              <h3>{confirmation.startsWith("অর্ডারটি কনফার্ম") ? "অর্ডার কনফার্ম হয়েছে" : "অর্ডার সেভ হয়নি"}</h3>
+              <p role="status">{confirmation}</p>
+              {whatsappUrl && <a className="whatsapp-order-link" href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp-এ মেসেজ পাঠান ↗</a>}
               <button type="button" onClick={() => setSubmitted(false)}>আরেকটি অর্ডার</button>
             </div>
           ) : (
@@ -204,7 +204,7 @@ export default function Home() {
               <div className="form-head">
                 <div>
                   <small>SEEZ SUPER 4 COMBO</small>
-                  <strong>৳{siteSettings.price}</strong>
+                  <strong>৳{siteSettings.price * selectedQuantity}</strong>
                 </div>
                 <span>FREE DELIVERY</span>
               </div>
@@ -214,11 +214,24 @@ export default function Home() {
               </label>
               <label>
                 মোবাইল নাম্বার
-                <input name="phone" type="tel" placeholder="01XXXXXXXXX" pattern="01[0-9]{9}" required />
+                <input name="phone" type="tel" inputMode="numeric" placeholder="01XXXXXXXXX" pattern="01[0-9]{9}" minLength={11} maxLength={11} required />
               </label>
               <label>
                 সম্পূর্ণ ঠিকানা
                 <textarea name="address" placeholder="গ্রাম/এলাকা, থানা, জেলা" required />
+              </label>
+              <label>
+                বক্সের পরিমাণ
+                <select
+                  name="quantity"
+                  value={selectedQuantity}
+                  onChange={(event) => setSelectedQuantity(Number(event.target.value))}
+                  required
+                >
+                  <option value={1}>১ বক্স — ৳{siteSettings.price}</option>
+                  <option value={2}>২ বক্স — ৳{siteSettings.price * 2}</option>
+                  <option value={3}>৩ বক্স — ৳{siteSettings.price * 3}</option>
+                </select>
               </label>
               <button className="submit-button" type="submit" disabled={submitting}>
                 {submitting ? "অর্ডার প্রসেস হচ্ছে..." : "অর্ডার কনফার্ম করুন"} <span>→</span>

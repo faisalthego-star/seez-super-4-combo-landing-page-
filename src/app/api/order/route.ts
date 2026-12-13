@@ -6,11 +6,7 @@ type Order = {
   name: string;
   phone: string;
   address: string;
-  product: string;
-  price: number;
   quantity: number;
-  payment: string;
-  delivery: string;
 };
 
 export async function POST(request: Request) {
@@ -26,7 +22,8 @@ export async function POST(request: Request) {
       order.name.length > 100 ||
       typeof order.phone !== "string" || !/^01\d{9}$/.test(order.phone) ||
       typeof order.address !== "string" || !order.address.trim() ||
-      order.address.length > 1000
+      order.address.length > 1000 ||
+      typeof order.quantity !== "number" || ![1, 2, 3].includes(order.quantity)
     ) {
       return NextResponse.json(
         { error: "Invalid order details" },
@@ -41,8 +38,8 @@ export async function POST(request: Request) {
       phone: order.phone,
       address: order.address,
       product: settings.productName,
-      price: settings.price,
-      quantity: 1,
+      price: settings.price * order.quantity,
+      quantity: order.quantity,
       payment: "Cash on Delivery",
       delivery: "Free",
     });
