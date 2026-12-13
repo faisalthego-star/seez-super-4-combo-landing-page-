@@ -43,7 +43,11 @@ export async function POST(request: Request) {
       payment: "Cash on Delivery",
       delivery: "Free",
     });
-    return NextResponse.json({ success: true, orderNumber: result.orderNumber });
+    return NextResponse.json({
+      success: true,
+      orderNumber: result.orderNumber,
+      price: result.price,
+    });
   } catch (error) {
     console.error("Could not save order to local server storage:", error);
     return NextResponse.json(

@@ -1,8 +1,29 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useEffect, useState } from "react";
+import Script from "next/script";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { defaultSiteSettings, type SiteSettings } from "@/lib/site-settings";
+
+type MetaPixelEventName = "Purchase" | "Lead";
+type MetaPixelEventData = {
+  value: number;
+  currency: "BDT";
+  order_id: string;
+};
+
+declare global {
+  interface Window {
+    fbq?: (
+      method: string,
+      event: MetaPixelEventName,
+      data: MetaPixelEventData,
+    ) => void;
+  }
+}
+
+const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "";
+const metaPixelEnabled = /^\d+$/.test(metaPixelId);
 
 const perfumes = [
   {
@@ -42,6 +63,18 @@ export default function Home() {
   const [confirmation, setConfirmation] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const pendingMetaPixelEvents = useRef<
+    Array<{ eventName: MetaPixelEventName; data: MetaPixelEventData }>
+  >([]);
+
+  function trackMetaPixelEvent(eventName: MetaPixelEventName, data: MetaPixelEventData) {
+    if (!metaPixelEnabled) return;
+    if (window.fbq) {
+      window.fbq("track", eventName, data);
+    } else {
+      pendingMetaPixelEvents.current.push({ eventName, data });
+    }
+  }
 
   useEffect(() => {
     fetch("/api/content", { cache: "no-store" })
@@ -69,6 +102,7 @@ export default function Home() {
     setSubmitting(true);
 
     let orderNumber = "";
+    let orderValue = siteSettings.price * order.quantity;
     let orderError = "";
     try {
       const response = await fetch("/api/order", {
@@ -76,13 +110,28 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(order),
       });
-      const result = await response.json() as { orderNumber?: string; error?: string };
+      const result = await response.json() as {
+        orderNumber?: string;
+        price?: number;
+        error?: string;
+      };
       if (!response.ok) {
         throw new Error(result.error || "অর্ডারটি সেভ করা যায়নি");
       }
       orderNumber = result.orderNumber || "";
+      if (typeof result.price === "number") orderValue = result.price;
     } catch (error) {
       orderError = error instanceof Error ? error.message : "অর্ডারটি সেভ করা যায়নি";
+    }
+
+    if (orderNumber) {
+      const eventData: MetaPixelEventData = {
+        value: orderValue,
+        currency: "BDT",
+        order_id: orderNumber,
+      };
+      trackMetaPixelEvent("Purchase", eventData);
+      trackMetaPixelEvent("Lead", eventData);
     }
 
     const message = [
@@ -113,6 +162,26 @@ export default function Home() {
 
   return (
     <main>
+      {metaPixelEnabled && (
+        <Script
+          id="meta-pixel"
+          strategy="afterInteractive"
+          onReady={() => {
+            const queuedEvents = pendingMetaPixelEvents.current;
+            pendingMetaPixelEvents.current = [];
+            queuedEvents.forEach(({ eventName, data }) => {
+              window.fbq?.("track", eventName, data);
+            });
+          }}
+          dangerouslySetInnerHTML={{
+            __html: `
+              !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+              fbq('init', '${metaPixelId}');
+              fbq('track', 'PageView');
+            `,
+          }}
+        />
+      )}
       <nav className="nav">
         <a className="brand" href="#" aria-label="SEEZ home">
           <Image src="/seez-logo.png" alt="SEEZ" width={138} height={42} priority />
