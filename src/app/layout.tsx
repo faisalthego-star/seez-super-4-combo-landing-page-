@@ -10,8 +10,8 @@ import "@fontsource/hind-siliguri/latin-700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SEEZ Super 4 Combo | ৪টি প্রিমিয়াম পারফিউম",
-  description: "Vampire Blood, Moon Monster এবং দুইটি Love You পারফিউমসহ SEEZ Super 4 Combo। মাত্র 799 টাকায় ফ্রি ডেলিভারি।",
+  title: "SEEZ Super 5 Combo | ৫টি প্রিমিয়াম পারফিউম",
+  description: "Vampire Blood, Moon Monster, Love You এবং Midnight Oudসহ SEEZ Super 5 Combo। মাত্র 799 টাকায় ফ্রি ডেলিভারি।",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

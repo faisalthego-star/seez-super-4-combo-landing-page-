@@ -39,7 +39,7 @@ Never commit `.env.local` or `data/store.json`.
 
 ## Meta Pixel
 
-Set the optional `NEXT_PUBLIC_META_PIXEL_ID` environment variable in `.env.local` or your hosting environment to enable Meta Pixel on the storefront. Leave it blank to disable Pixel tracking. With a valid numeric ID, the page sends a `PageView` event, then sends `Purchase` and `Lead` events only after an order is saved and its Order ID is returned. The order total and `BDT` currency are included. Set this variable before building the app.
+Set the Meta Pixel ID in `/admin` to enable Pixel tracking; the setting is saved with the storefront settings in `data/store.json` (or the configured `DATA_DIR`). If the admin field is blank, the app falls back to the optional `NEXT_PUBLIC_META_PIXEL_ID` environment variable. With a numeric ID, the page sends a `PageView` event, then sends `Purchase` and `Lead` events only after an order is saved and its Order ID is returned. The order total and `BDT` currency are included.
 
 ## Checks
 

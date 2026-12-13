@@ -16,6 +16,7 @@ export type SiteSettings = {
   productImageUrl: string;
   whatsappNumber: string;
   productItems: ProductItem[];
+  metaPixelId: string;
 };
 
 export const defaultSiteSettings: SiteSettings = {
@@ -26,6 +27,7 @@ export const defaultSiteSettings: SiteSettings = {
   buttonLabel: "আজই অর্ডার করুন",
   productImageUrl: "",
   whatsappNumber: "8801892753543",
+  metaPixelId: "",
   productItems: [
     { name: "Vampire Blood", label: "VAMPIRE BLOOD", mood: "Dark & seductive", profile: ["Dark", "Warm", "Seductive"], tone: "blood", imageUrl: "" },
     { name: "Moon Monster", label: "MOON MONSTER", mood: "Fresh & mysterious", profile: ["Fresh", "Cool", "Mysterious"], tone: "moon", imageUrl: "" },

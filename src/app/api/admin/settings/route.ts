@@ -57,6 +57,7 @@ export async function POST(request: Request) {
     typeof settings.buttonLabel !== "string" || settings.buttonLabel.length > 60 ||
     !validImageUrl(settings.productImageUrl) ||
     !validProductItems(settings.productItems) ||
+    typeof settings.metaPixelId !== "string" || (settings.metaPixelId !== "" && !/^\d{1,20}$/.test(settings.metaPixelId)) ||
     typeof settings.whatsappNumber !== "string" || !/^8801\d{9}$/.test(settings.whatsappNumber)
   ) {
     return NextResponse.json({ error: "সেটিংসের কোনো তথ্য সঠিক নয়" }, { status: 400 });

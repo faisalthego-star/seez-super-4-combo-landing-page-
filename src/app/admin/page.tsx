@@ -213,11 +213,64 @@ export default function AdminPage() {
             <small>খালি রাখলে বর্তমান illustrated product display দেখাবে।</small>
           </label>
           <div className="admin-wide-field admin-product-images">
-            <p>৫টি প্রোডাক্ট আইটেমের ছবি</p>
+            <p>৫টি প্রোডাক্ট আইটেমের তথ্য</p>
             {settings.productItems.map((item, index) => (
-              <label key={`${item.name}-${index}`}>
-                {index + 1}. {item.name || `প্রোডাক্ট ${index + 1}`} image URL (HTTPS)
+              <label key={index}>
+                {index + 1}. প্রোডাক্টের নাম
                 <input
+                  type="text"
+                  maxLength={100}
+                  value={item.name}
+                  required
+                  onChange={(event) => {
+                    const productItems = settings.productItems.map((product, productIndex) =>
+                      productIndex === index ? { ...product, name: event.target.value } : product,
+                    );
+                    setSettings({ ...settings, productItems });
+                  }}
+                />
+                <input
+                  aria-label={`${item.name} card label`}
+                  type="text"
+                  maxLength={100}
+                  placeholder="কার্ডের লেবেল"
+                  value={item.label}
+                  onChange={(event) => {
+                    const productItems = settings.productItems.map((product, productIndex) =>
+                      productIndex === index ? { ...product, label: event.target.value } : product,
+                    );
+                    setSettings({ ...settings, productItems });
+                  }}
+                />
+                <input
+                  aria-label={`${item.name} description`}
+                  type="text"
+                  maxLength={100}
+                  placeholder="সংক্ষিপ্ত description"
+                  value={item.mood}
+                  onChange={(event) => {
+                    const productItems = settings.productItems.map((product, productIndex) =>
+                      productIndex === index ? { ...product, mood: event.target.value } : product,
+                    );
+                    setSettings({ ...settings, productItems });
+                  }}
+                />
+                <textarea
+                  aria-label={`${item.name} scent profile`}
+                  maxLength={160}
+                  placeholder="প্রোফাইলের বৈশিষ্ট্য (প্রতি লাইনে একটি)"
+                  value={item.profile.join("\n")}
+                  onChange={(event) => {
+                    const productItems = settings.productItems.map((product, productIndex) =>
+                      productIndex === index
+                        ? { ...product, profile: event.target.value.split(/\r?\n/).slice(0, 5).map((trait) => trait.slice(0, 30)) }
+                        : product,
+                    );
+                    setSettings({ ...settings, productItems });
+                  }}
+                />
+                <input
+                  aria-label={`${item.name} image URL`}
                   type="url"
                   placeholder="https://example.com/perfume.jpg"
                   value={item.imageUrl}
@@ -230,8 +283,12 @@ export default function AdminPage() {
                 />
               </label>
             ))}
-            <small>প্রতিটি আইটেমের ছবির HTTPS লিংক দিন। ছবি না দিলে সেই আইটেমের illustrated bottle দেখাবে।</small>
+            <small>প্রতি লাইনে scent profile-এর একটি বৈশিষ্ট্য লিখুন। ছবি না দিলে illustrated bottle দেখাবে।</small>
           </div>
+          <label className="admin-wide-field">Meta Pixel ID
+            <input inputMode="numeric" pattern="[0-9]{1,20}" maxLength={20} value={settings.metaPixelId} onChange={(event) => setSettings({ ...settings, metaPixelId: event.target.value })} placeholder="যেমন: 123456789012345" />
+            <small>খালি রাখলে server environment-এ NEXT_PUBLIC_META_PIXEL_ID থাকলে সেটি ব্যবহার হবে।</small>
+          </label>
           <label>WhatsApp নম্বর (880সহ)
             <input inputMode="numeric" pattern="8801[0-9]{9}" value={settings.whatsappNumber} onChange={(event) => setSettings({ ...settings, whatsappNumber: event.target.value })} required />
           </label>

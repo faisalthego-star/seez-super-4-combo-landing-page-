@@ -22,8 +22,7 @@ declare global {
   }
 }
 
-const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "";
-const metaPixelEnabled = /^\d+$/.test(metaPixelId);
+const environmentMetaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "";
 
 export default function Home() {
   const [submitted, setSubmitted] = useState(false);
@@ -32,6 +31,8 @@ export default function Home() {
   const [confirmation, setConfirmation] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const metaPixelId = siteSettings.metaPixelId || environmentMetaPixelId;
+  const metaPixelEnabled = /^\d{1,20}$/.test(metaPixelId);
   const perfumes = siteSettings.productItems?.length === 5
     ? siteSettings.productItems
     : defaultSiteSettings.productItems;
@@ -136,7 +137,7 @@ export default function Home() {
     <main>
       {metaPixelEnabled && (
         <Script
-          id="meta-pixel"
+          id={`meta-pixel-${metaPixelId}`}
           strategy="afterInteractive"
           onReady={() => {
             const queuedEvents = pendingMetaPixelEvents.current;
@@ -147,7 +148,7 @@ export default function Home() {
           }}
           dangerouslySetInnerHTML={{
             __html: `
-              !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+              !function(f,b,e,v,n,t,s){if(f.fbq){f.fbq('init','${metaPixelId}');f.fbq('track','PageView');return;}n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
               fbq('init', '${metaPixelId}');
               fbq('track', 'PageView');
             `,
