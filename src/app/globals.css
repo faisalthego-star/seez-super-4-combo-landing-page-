@@ -20,7 +20,10 @@ body {
   margin: 0;
   background: var(--ink);
   color: #fff;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -30,7 +33,8 @@ a {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
@@ -138,9 +142,11 @@ textarea {
 .hero h1 {
   margin: 0;
   max-width: 560px;
-  font-size: clamp(54px, 6vw, 84px);
-  line-height: 0.98;
-  letter-spacing: -0.065em;
+  font-size: clamp(44px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-wrap: balance;
 }
 
 .hero h1 em,
@@ -154,7 +160,7 @@ textarea {
   margin: 24px 0 30px;
   color: #b9bac0;
   font-size: 18px;
-  line-height: 1.65;
+  line-height: 1.8;
 }
 
 .hero-actions {
@@ -165,23 +171,26 @@ textarea {
 
 .primary-button,
 .submit-button {
-  height: 58px;
+  min-height: 58px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 14px;
   border: 0;
   border-radius: 4px;
   background: var(--orange);
   color: #111;
-  font-weight: 900;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
   box-shadow: 0 16px 40px rgba(255, 173, 16, 0.16);
   transition: 0.2s ease;
 }
 
 .primary-button {
   min-width: 220px;
-  padding: 0 20px;
+  padding: 12px 20px;
 }
 
 .primary-button:hover,
@@ -211,7 +220,8 @@ textarea {
 
 .price strong {
   font-size: 36px;
-  line-height: 1.05;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .price b {
@@ -415,7 +425,7 @@ textarea {
 
 .benefits div:last-child { border-right: 0; }
 .benefits strong { color: var(--orange); font-size: 25px; }
-.benefits span { margin-top: 6px; color: #999ba3; font-size: 12px; }
+.benefits span { margin-top: 6px; color: #999ba3; font-size: 13px; line-height: 1.5; text-align: center; }
 
 .collection {
   padding: 110px max(24px, calc((100vw - 1180px) / 2));
@@ -439,8 +449,11 @@ textarea {
 .section-heading h2,
 .order-copy h2 {
   margin: 0;
-  font-size: clamp(38px, 5vw, 58px);
-  letter-spacing: -0.055em;
+  font-size: clamp(34px, 4.5vw, 54px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0;
+  text-wrap: balance;
 }
 
 .section-heading h2 span { color: #b77c16; }
@@ -519,12 +532,16 @@ textarea {
 .perfume-card h3 {
   margin: 12px 0 4px;
   font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
 }
 
 .perfume-card p {
   margin: 0;
   color: #aaaab0;
   font-size: 12px;
+  line-height: 1.6;
 }
 
 .order-section {
@@ -557,10 +574,11 @@ textarea {
   align-items: center;
   gap: 16px;
   max-width: 460px;
-  padding: 15px 0;
+  padding: 16px 0;
   border-bottom: 1px solid rgba(255,255,255,.08);
   color: #c7c7cb;
   font-size: 14px;
+  line-height: 1.65;
 }
 
 .order-copy li span {
@@ -615,8 +633,9 @@ textarea {
   flex-direction: column;
   gap: 7px;
   color: #b8b8bd;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 .order-card input,
@@ -637,9 +656,10 @@ textarea {
 }
 
 .order-card textarea {
-  height: 82px;
+  min-height: 82px;
   resize: none;
   padding: 12px 14px;
+  line-height: 1.55;
 }
 
 .order-card select {
@@ -695,13 +715,15 @@ textarea {
 }
 
 .success h3 { margin: 24px 0 8px; font-size: 24px; }
-.success p { margin: 0 0 24px; color: #9b9ca2; }
+.success p { margin: 0 0 24px; color: #9b9ca2; line-height: 1.7; }
 .success button {
+  min-height: 46px;
   border: 1px solid var(--orange);
   border-radius: 3px;
-  padding: 12px 18px;
+  padding: 10px 18px;
   background: transparent;
   color: var(--orange);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -734,10 +756,10 @@ footer p {
 @media (max-width: 900px) {
   .nav { width: calc(100% - 32px); }
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding-top: 128px;
   }
-  .hero-content { text-align: left; }
+  .hero-content { min-width: 0; text-align: left; }
   .hero-visual { height: 470px; }
   .hero h1 { max-width: 620px; }
   .benefits { grid-template-columns: repeat(2, 1fr); }
@@ -756,16 +778,17 @@ footer p {
     min-height: 760px;
     padding: 104px 20px 30px;
   }
-  .hero h1 { font-size: 48px; }
-  .hero-copy { font-size: 16px; }
-  .hero-actions { align-items: flex-end; gap: 14px; }
-  .primary-button { min-width: 190px; }
-  .price { padding-left: 14px; }
-  .price strong { font-size: 28px; }
+  .hero h1 { max-width: 100%; font-size: clamp(38px, 10.5vw, 46px); line-height: 1.34; }
+  .hero-copy { margin: 18px 0 24px; font-size: 16px; line-height: 1.8; }
+  .hero-actions { align-items: center; gap: 12px; }
+  .primary-button { min-width: 0; flex: 1; padding: 11px 12px; }
+  .price { flex: 0 0 auto; padding-left: 12px; }
+  .price strong { font-size: 27px; }
+  .price small { font-size: 9px; }
   .trust-row { gap: 10px; }
   .hero-visual { height: 390px; margin-top: 5px; }
-  .hero-visual::before { width: 330px; height: 330px; }
-  .bottle-stage { width: 330px; transform: scale(.78); }
+  .hero-visual::before { width: min(330px, 100%); height: min(330px, 100%); }
+  .bottle-stage { width: min(330px, 100%); transform: scale(.78); }
   .offer-ring { right: 0; transform: scale(.85) rotate(10deg); }
   .gift-tag { left: 0; bottom: 18px; }
   .benefits { width: calc(100% - 32px); }
@@ -775,9 +798,18 @@ footer p {
   .perfume-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
   .perfume-card { min-height: 340px; padding: 20px 10px; }
   .mini-bottle { transform: scale(.86); }
-  .perfume-card h3 { font-size: 14px; }
+  .perfume-card h3 { font-size: 15px; line-height: 1.5; }
+  .perfume-card p { font-size: 12px; }
   .order-section { padding: 70px 16px; }
   .order-card { padding: 20px 16px; }
+  .section-heading h2,
+  .order-copy h2 { font-size: clamp(31px, 8.5vw, 40px); line-height: 1.45; }
+}
+
+@media (max-width: 380px) {
+  .hero-actions { flex-wrap: wrap; }
+  .primary-button { flex: 1 1 190px; }
+  .price { margin-left: auto; }
 }
 
 .hero-product-image {
