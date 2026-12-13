@@ -30,28 +30,28 @@ const perfumes = [
     name: "Vampire Blood",
     label: "VAMPIRE BLOOD",
     mood: "Dark & seductive",
-    notes: ["Dark", "Warm", "Seductive"],
+    profile: ["Dark", "Warm", "Seductive"],
     tone: "blood",
   },
   {
     name: "Moon Monster",
     label: "MOON MONSTER",
     mood: "Fresh & mysterious",
-    notes: ["Fresh", "Cool", "Mysterious"],
+    profile: ["Fresh", "Cool", "Mysterious"],
     tone: "moon",
   },
   {
     name: "Love You — Men's",
     label: "LOVE YOU MEN",
     mood: "Men's signature",
-    notes: ["Clean", "Signature", "Confident"],
+    profile: ["Clean", "Signature", "Confident"],
     tone: "blue",
   },
   {
     name: "Love You — Women's",
     label: "LOVE YOU WOMEN",
     mood: "Women's elegance",
-    notes: ["Soft", "Feminine", "Elegant"],
+    profile: ["Soft", "Feminine", "Elegant"],
     tone: "pink",
   },
 ];
@@ -241,13 +241,13 @@ export default function Home() {
             Surprise Gift
           </div>
         </div>
-        <div className="hero-scent-rail" aria-label="Four perfume fragrance profiles">
+        <div className="hero-scent-rail" aria-label="Four perfume scent profiles">
           {perfumes.map((perfume, index) => (
             <div className={`hero-scent-item scent-${perfume.tone}`} key={perfume.name}>
               <span className="hero-scent-number">0{index + 1}</span>
               <div>
                 <strong>{perfume.name}</strong>
-                <small>{perfume.notes.join(" · ")}</small>
+                <small>{perfume.profile.join(" · ")}</small>
               </div>
             </div>
           ))}
@@ -285,8 +285,8 @@ export default function Home() {
               <div className="perfume-details">
                 <h3>{perfume.name}</h3>
                 <p className="fragrance-mood">{perfume.mood}</p>
-                <div className="note-list" aria-label={`${perfume.name} fragrance notes`}>
-                  {perfume.notes.map((note) => <span key={note}>{note}</span>)}
+                <div className="note-list" aria-label={`${perfume.name} scent profile`}>
+                  {perfume.profile.map((trait) => <span key={trait}>{trait}</span>)}
                 </div>
               </div>
             </article>
