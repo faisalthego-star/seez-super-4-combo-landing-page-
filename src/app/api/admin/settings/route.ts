@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/admin-auth";
-import { callSheets } from "@/lib/google-sheets";
+import { saveAdminSettings } from "@/lib/local-store";
 import { encryptSecret } from "@/lib/secret-crypto";
 import { defaultSiteSettings, type SiteSettings } from "@/lib/site-settings";
 
@@ -55,16 +55,16 @@ export async function POST(request: Request) {
     if (apiKey) encryptedCredentials.steadfastApiKeyCiphertext = encryptSecret(apiKey);
     if (secretKey) encryptedCredentials.steadfastSecretKeyCiphertext = encryptSecret(secretKey);
 
-    await callSheets("saveSettings", {
-      settings: { ...defaultSiteSettings, ...settings },
-      ...encryptedCredentials,
-    });
+    await saveAdminSettings(
+      { ...defaultSiteSettings, ...settings },
+      encryptedCredentials,
+    );
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Could not save admin settings:", error);
     return NextResponse.json(
-      { error: "সেটিংস Google Sheets-এ সেভ করা যায়নি" },
-      { status: 502 },
+      { error: "সেটিংস সার্ভার স্টোরেজে সেভ করা যায়নি" },
+      { status: 500 },
     );
   }
 }

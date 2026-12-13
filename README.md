@@ -1,42 +1,41 @@
 # SEEZ Super 4 Combo
 
-Next.js landing page, Google Sheets order backend, and password-protected `/admin` dashboard.
+Next.js storefront with a password-protected `/admin` panel. Orders, storefront settings, and encrypted Steadfast credentials are stored in a server-side JSON file; no Google Sheets or Apps Script webhook is used.
 
 ## Local development
 
 1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env.local` and set all five values.
-3. Generate secure values for the admin and webhook secrets:
+2. Copy `.env.example` to `.env.local` and set `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and `ADMIN_ENCRYPTION_KEY`.
+3. Generate secure values:
 
    ```bash
    openssl rand -hex 32
    openssl rand -base64 32
    ```
 
-   Use separate random values for `GOOGLE_SHEETS_WEBHOOK_TOKEN` and `ADMIN_SESSION_SECRET`. Generate a third base64 value for `ADMIN_ENCRYPTION_KEY`.
-4. Configure and deploy the Apps Script in [`google-apps-script/Code.gs`](google-apps-script/Code.gs), then set its deployment URL in `GOOGLE_SHEETS_WEBHOOK_URL`.
-5. Run `npm run dev`. The store is at `http://localhost:3000`; the admin panel is at `http://localhost:3000/admin`.
+   Use separate values for `ADMIN_SESSION_SECRET` and `ADMIN_ENCRYPTION_KEY`. The session secret must be at least 32 characters. The encryption key must be base64 for exactly 32 random bytes.
+4. Run `npm run dev`. The store is at `http://localhost:3000`; the admin panel is at `http://localhost:3000/admin`.
 
-## Google Sheets webhook setup
+## Server storage
 
-The Apps Script handles order creation, order IDs, public storefront settings, admin order listing, and settings updates. It creates `SEEZ Orders` and `SEEZ Settings` sheets as needed.
+By default, the app writes data to `data/store.json` under the project directory. Set `DATA_DIR` to a persistent writable directory outside the release/build directory (for example `/var/lib/seez-super-4-combo`) in production. The store uses a lock file and atomic file replacement for updates. The `data/` directory is ignored by Git because it contains customer personal information and encrypted credentials.
 
-1. Create or open the Google Sheet that will store the data. In **Extensions → Apps Script**, replace the script with `google-apps-script/Code.gs`.
-2. In Apps Script **Project Settings → Script Properties**, add:
-   - `WEBHOOK_TOKEN`: the same long random value used for `GOOGLE_SHEETS_WEBHOOK_TOKEN`.
-   - `SPREADSHEET_ID`: the ID from the Google Sheet URL. This is required for a standalone Apps Script project; it can also be used for a bound script.
-3. Deploy as a **Web app**, execute as the script owner, and allow access to anyone. The shared token authorizes requests from the Next.js server.
-4. Add the deployment URL and matching shared token to the Next.js environment variables, then redeploy the Next.js app.
+**Important:** this JSON file store requires a single Node.js server with persistent writable disk. Serverless platforms such as Vercel and Netlify do not provide durable shared local filesystems; their files may be read-only, isolated per instance, or cleared on redeploy. Do not use this storage mode on those platforms for live orders. Use a host with a persistent volume, back up `store.json`, and restrict access to the data directory.
 
-Requests sent to the webhook are authenticated with the shared token. Do not expose that token in browser code or commit it to Git.
+Existing records previously held in Google Sheets are not imported automatically. New orders/settings use only the local JSON store.
 
 ## Admin and settings
 
-Set `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (at least 32 characters), and `ADMIN_ENCRYPTION_KEY` (base64 for exactly 32 random bytes) in the deployment environment. Admin login uses a signed, HTTP-only, 12-hour cookie. Visit `/admin` to list orders/order IDs, edit storefront text, price, WhatsApp number and HTTPS product image URL, and set/update Steadfast keys.
+Set these server-only environment variables:
 
-Steadfast API credentials are AES-256-GCM encrypted on the server before being sent to the settings sheet. `ADMIN_ENCRYPTION_KEY` must remain stable; replacing it makes previously stored ciphertext undecryptable. The admin interface currently stores credentials only; creating/booking courier parcels requires a separate Steadfast API workflow.
+- `ADMIN_PASSWORD`: unique strong admin password.
+- `ADMIN_SESSION_SECRET`: at least 32 random characters; signs the 12-hour HTTP-only admin cookie.
+- `ADMIN_ENCRYPTION_KEY`: base64-encoded 32-byte key used to encrypt Steadfast credentials using AES-256-GCM.
+- `DATA_DIR` (optional): persistent writable storage directory; defaults to `<project>/data`.
 
-`GOOGLE_SHEETS_WEBHOOK_URL`, `GOOGLE_SHEETS_WEBHOOK_TOKEN`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and `ADMIN_ENCRYPTION_KEY` are server-only variables. Configure them in the hosting provider's environment settings—never commit `.env.local`.
+Keep the encryption key stable and back it up securely. Replacing it makes saved courier credentials undecryptable. The admin panel stores/updates credentials only; creating courier parcels requires a separate Steadfast API workflow.
+
+Never commit `.env.local` or `data/store.json`.
 
 ## Checks
 

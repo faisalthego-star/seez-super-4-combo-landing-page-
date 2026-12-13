@@ -59,7 +59,7 @@ export default function Home() {
         orderNumber = result.orderNumber || "";
       }
     } catch {
-      // WhatsApp remains the order fallback if the sheet webhook is unavailable.
+      // WhatsApp remains the manual order fallback if server storage is unavailable.
     }
 
     const message = [
@@ -81,7 +81,7 @@ export default function Home() {
     setConfirmation(
       orderNumber
         ? `অর্ডারটি সেভ হয়েছে। আপনার Order ID: ${orderNumber}`
-        : "অর্ডারটি Google Sheets-এ সেভ হয়নি। WhatsApp-এ মেসেজ পাঠিয়ে অর্ডারটি নিশ্চিত করুন।",
+        : "অর্ডারটি সার্ভারে সেভ হয়নি। WhatsApp-এ মেসেজ পাঠিয়ে অর্ডারটি নিশ্চিত করুন।",
     );
     setSubmitting(false);
     setSubmitted(true);

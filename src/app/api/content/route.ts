@@ -1,18 +1,17 @@
 import { NextResponse } from "next/server";
-import { callSheets } from "@/lib/google-sheets";
-import { defaultSiteSettings, type SiteSettings } from "@/lib/site-settings";
+import { getSiteSettings } from "@/lib/local-store";
 
 export async function GET() {
   try {
-    const result = await callSheets<{ settings?: Partial<SiteSettings> }>("publicSettings");
+    const settings = await getSiteSettings();
+    return NextResponse.json({ settings }, {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (error) {
+    console.error("Could not load storefront settings from local storage:", error);
     return NextResponse.json(
-      { settings: { ...defaultSiteSettings, ...result.settings } },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-  } catch {
-    return NextResponse.json(
-      { settings: defaultSiteSettings },
-      { headers: { "Cache-Control": "no-store" } },
+      { error: "সার্ভার স্টোরেজ থেকে সেটিংস লোড করা যায়নি" },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

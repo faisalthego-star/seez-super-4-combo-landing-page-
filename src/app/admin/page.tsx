@@ -103,7 +103,7 @@ export default function AdminPage() {
       setSecretKey("");
       setApiKeyConfigured(apiKeyConfigured || Boolean(apiKey));
       setSecretKeyConfigured(secretKeyConfigured || Boolean(secretKey));
-      setNotice("সেটিংস Google Sheets-এ সেভ হয়েছে।");
+      setNotice("সেটিংস সার্ভার স্টোরেজে সেভ হয়েছে।");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "সেটিংস সেভ করা যায়নি");
     } finally {
@@ -153,7 +153,7 @@ export default function AdminPage() {
       <section className="admin-heading">
         <p>STORE MANAGEMENT</p>
         <h1>Dashboard</h1>
-        <span>Google Sheets-এর সাথে সংযুক্ত</span>
+        <span>প্রজেক্টের সার্ভার JSON storage-এর সাথে সংযুক্ত</span>
       </section>
 
       {error && <p className="admin-banner admin-error" role="alert">{error}</p>}
@@ -185,7 +185,7 @@ export default function AdminPage() {
             </tbody>
           </table>
         </div>
-        <p className="admin-table-note">সর্বশেষ {orders.length}টি অর্ডার দেখানো হচ্ছে। সম্পূর্ণ তালিকা Google Sheet-এ আছে।</p>
+        <p className="admin-table-note">সার্ভার স্টোরেজে থাকা মোট {orders.length}টি অর্ডার দেখানো হচ্ছে।</p>
       </section>
 
       <form className="admin-panel admin-settings-form" onSubmit={saveSettings}>
@@ -220,7 +220,7 @@ export default function AdminPage() {
         <div className="admin-courier">
           <p>STEADFAST COURIER</p>
           <h3>API credentials</h3>
-          <span className="admin-security-note">Key Google Sheet-এ পাঠানোর আগে server-side AES-GCM দিয়ে encrypted হয়। আগের key দেখতে বা retrieve করতে পারবেন না।</span>
+          <span className="admin-security-note">Key server-side AES-GCM দিয়ে encrypted হয়ে local JSON store-এ থাকে। আগের key দেখতে বা retrieve করতে পারবেন না।</span>
           <div className="admin-form-grid">
             <label>API Key {apiKeyConfigured && <small className="configured-badge">সেট করা আছে · বদলাতে নতুন key দিন</small>}
               <input autoComplete="new-password" type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder={apiKeyConfigured ? "নতুন API key (খালি রাখলে অপরিবর্তিত)" : "Steadfast API key"} />

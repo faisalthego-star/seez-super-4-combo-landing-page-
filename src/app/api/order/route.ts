@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { callSheets } from "@/lib/google-sheets";
-import { defaultSiteSettings, type SiteSettings } from "@/lib/site-settings";
+import { createOrder, getSiteSettings } from "@/lib/local-store";
+import { defaultSiteSettings } from "@/lib/site-settings";
 
 type Order = {
   name: string;
@@ -23,8 +23,10 @@ export async function POST(request: Request) {
 
     if (
       typeof order.name !== "string" || !order.name.trim() ||
+      order.name.length > 100 ||
       typeof order.phone !== "string" || !/^01\d{9}$/.test(order.phone) ||
-      typeof order.address !== "string" || !order.address.trim()
+      typeof order.address !== "string" || !order.address.trim() ||
+      order.address.length > 1000
     ) {
       return NextResponse.json(
         { error: "Invalid order details" },
@@ -32,23 +34,24 @@ export async function POST(request: Request) {
       );
     }
 
-    const stored = await callSheets<{ settings?: Partial<SiteSettings> }>("publicSettings");
-    const settings = { ...defaultSiteSettings, ...stored.settings };
-    const result = await callSheets<{ orderNumber: string }>("createOrder", {
-      order: {
-        ...order,
-        product: settings.productName,
-        price: settings.price,
-        quantity: 1,
-        payment: "Cash on Delivery",
-        delivery: "Free",
-      },
+    const storedSettings = await getSiteSettings();
+    const settings = { ...defaultSiteSettings, ...storedSettings };
+    const result = await createOrder({
+      name: order.name,
+      phone: order.phone,
+      address: order.address,
+      product: settings.productName,
+      price: settings.price,
+      quantity: 1,
+      payment: "Cash on Delivery",
+      delivery: "Free",
     });
     return NextResponse.json({ success: true, orderNumber: result.orderNumber });
-  } catch {
+  } catch (error) {
+    console.error("Could not save order to local server storage:", error);
     return NextResponse.json(
-      { error: "অর্ডারটি Google Sheets-এ সেভ করা যায়নি" },
-      { status: 502 },
+      { error: "অর্ডারটি সার্ভারে সেভ করা যায়নি" },
+      { status: 500 },
     );
   }
 }

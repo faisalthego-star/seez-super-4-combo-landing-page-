@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/admin-auth";
-import { callSheets } from "@/lib/google-sheets";
+import { getAdminData } from "@/lib/local-store";
 
 export async function GET() {
   if (!(await isAdminRequest())) {
@@ -8,20 +8,15 @@ export async function GET() {
   }
 
   try {
-    const data = await callSheets<{
-      orders: Array<Record<string, string | number>>;
-      settings: Record<string, unknown>;
-      steadfastApiKeyConfigured: boolean;
-      steadfastSecretKeyConfigured: boolean;
-    }>("adminData");
+    const data = await getAdminData();
     return NextResponse.json(data, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
-    console.error("Could not load admin data:", error);
+    console.error("Could not load admin data from local storage:", error);
     return NextResponse.json(
-      { error: "Google Sheets থেকে ডাটা লোড করা যায়নি" },
-      { status: 502 },
+      { error: "সার্ভার স্টোরেজ থেকে ডাটা লোড করা যায়নি" },
+      { status: 500 },
     );
   }
 }
