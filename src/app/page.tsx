@@ -5,10 +5,34 @@ import { FormEvent, useEffect, useState } from "react";
 import { defaultSiteSettings, type SiteSettings } from "@/lib/site-settings";
 
 const perfumes = [
-  { name: "Vampire Blood", note: "Dark & seductive", tone: "blood" },
-  { name: "Moon Monster", note: "Fresh & mysterious", tone: "moon" },
-  { name: "Love You", note: "Men's signature", tone: "blue" },
-  { name: "Love You", note: "Women's elegance", tone: "pink" },
+  {
+    name: "Vampire Blood",
+    label: "VAMPIRE BLOOD",
+    mood: "Dark & seductive",
+    notes: ["Dark", "Warm", "Seductive"],
+    tone: "blood",
+  },
+  {
+    name: "Moon Monster",
+    label: "MOON MONSTER",
+    mood: "Fresh & mysterious",
+    notes: ["Fresh", "Cool", "Mysterious"],
+    tone: "moon",
+  },
+  {
+    name: "Love You — Men's",
+    label: "LOVE YOU MEN",
+    mood: "Men's signature",
+    notes: ["Clean", "Signature", "Confident"],
+    tone: "blue",
+  },
+  {
+    name: "Love You — Women's",
+    label: "LOVE YOU WOMEN",
+    mood: "Women's elegance",
+    notes: ["Soft", "Feminine", "Elegant"],
+    tone: "pink",
+  },
 ];
 
 export default function Home() {
@@ -137,7 +161,7 @@ export default function Home() {
                   <div className="glass">
                     <div className="liquid" />
                     <span className="bottle-mark">S<span>EE</span>Z</span>
-                    <small>{index === 2 ? "LOVE YOU MEN" : index === 3 ? "LOVE YOU WOMEN" : perfume.name}</small>
+                    <small>{perfume.label}</small>
                   </div>
                 </div>
               ))}
@@ -147,6 +171,17 @@ export default function Home() {
             <span>FREE</span>
             Surprise Gift
           </div>
+        </div>
+        <div className="hero-scent-rail" aria-label="Four perfume fragrance profiles">
+          {perfumes.map((perfume, index) => (
+            <div className={`hero-scent-item scent-${perfume.tone}`} key={perfume.name}>
+              <span className="hero-scent-number">0{index + 1}</span>
+              <div>
+                <strong>{perfume.name}</strong>
+                <small>{perfume.notes.join(" · ")}</small>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -164,16 +199,27 @@ export default function Home() {
         </div>
         <div className="perfume-grid">
           {perfumes.map((perfume, index) => (
-            <article className={`perfume-card card-${perfume.tone}`} key={`${perfume.name}-${index}`}>
+            <article className={`perfume-card card-${perfume.tone}`} key={perfume.name}>
+              <div className="card-kicker">
+                <span className="card-scent-dot" />
+                10 ML · FRAGRANCE
+              </div>
               <div className="card-number">0{index + 1}</div>
               <div className="mini-bottle">
                 <div className="mini-cap" />
+                <div className="mini-neck" />
                 <div className="mini-glass">
-                  <div>S<span>EE</span>Z</div>
+                  <strong>S<span>EE</span>Z</strong>
+                  <small>{perfume.label}</small>
                 </div>
               </div>
-              <h3>{index === 2 ? "Love You — Men's" : index === 3 ? "Love You — Women's" : perfume.name}</h3>
-              <p>{perfume.note}</p>
+              <div className="perfume-details">
+                <h3>{perfume.name}</h3>
+                <p className="fragrance-mood">{perfume.mood}</p>
+                <div className="note-list" aria-label={`${perfume.name} fragrance notes`}>
+                  {perfume.notes.map((note) => <span key={note}>{note}</span>)}
+                </div>
+              </div>
             </article>
           ))}
         </div>

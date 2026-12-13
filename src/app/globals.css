@@ -342,14 +342,15 @@ select {
 .glass small {
   position: absolute;
   z-index: 2;
-  left: 8px;
-  right: 8px;
-  bottom: 18px;
+  left: 7px;
+  right: 7px;
+  bottom: 14px;
   color: rgba(255, 255, 255, 0.88);
   text-align: center;
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  line-height: 1.3;
+  letter-spacing: 0.035em;
   text-transform: uppercase;
 }
 
@@ -401,6 +402,65 @@ select {
   font-size: 8px;
   font-weight: 900;
 }
+
+.hero-scent-rail {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: -28px;
+  position: relative;
+  z-index: 6;
+}
+
+.hero-scent-item {
+  min-width: 0;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 5px;
+  background: linear-gradient(135deg, rgba(28,29,35,.95), rgba(15,16,20,.92));
+  box-shadow: 0 12px 28px rgba(0,0,0,.15);
+}
+
+.hero-scent-number {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--scent-color, var(--orange));
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hero-scent-item > div { min-width: 0; }
+.hero-scent-item strong {
+  display: block;
+  color: #f3f1ec;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.hero-scent-item small {
+  display: block;
+  margin-top: 3px;
+  color: #a7a8af;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.scent-blood { --scent-color: #ef6c76; }
+.scent-moon { --scent-color: #bb9af5; }
+.scent-blue { --scent-color: #79baff; }
+.scent-pink { --scent-color: #ff91bf; }
 
 .benefits {
   display: grid;
@@ -466,84 +526,199 @@ select {
 
 .perfume-card {
   position: relative;
-  min-height: 390px;
+  min-height: 420px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: 28px 20px;
-  border-radius: 2px;
+  padding: 26px 18px 22px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 9px;
   background: linear-gradient(155deg, #24211f, #111214);
   color: #fff;
   text-align: center;
+  isolation: isolate;
+  transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
 }
 
-.perfume-card.card-moon { background: linear-gradient(155deg, #29233b, #13131b); }
-.perfume-card.card-blue { background: linear-gradient(155deg, #1a344a, #10151b); }
-.perfume-card.card-pink { background: linear-gradient(155deg, #4a2030, #171318); }
+.perfume-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -75px;
+  left: 50%;
+  width: min(220px, 100%);
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--scent-glow, rgba(255,173,16,.14)), transparent 70%);
+  opacity: .7;
+  transform: translateX(-50%);
+}
+
+.perfume-card:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--scent-color, var(--orange)) 45%, transparent);
+  box-shadow: 0 22px 45px rgba(0,0,0,.22);
+}
+
+.perfume-card.card-blood { --scent-color: #ef6c76; --scent-glow: rgba(165,32,49,.34); background: linear-gradient(155deg, #302022, #111214 74%); }
+.perfume-card.card-moon { --scent-color: #bb9af5; --scent-glow: rgba(112,72,177,.34); background: linear-gradient(155deg, #29233b, #13131b 74%); }
+.perfume-card.card-blue { --scent-color: #79baff; --scent-glow: rgba(48,114,169,.34); background: linear-gradient(155deg, #1a344a, #10151b 74%); }
+.perfume-card.card-pink { --scent-color: #ff91bf; --scent-glow: rgba(177,50,106,.34); background: linear-gradient(155deg, #4a2030, #171318 74%); }
+
+.card-kicker {
+  position: absolute;
+  top: 17px;
+  left: 17px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255,255,255,.65);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.card-scent-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--scent-color, var(--orange));
+  box-shadow: 0 0 12px var(--scent-color, var(--orange));
+}
 
 .card-number {
   position: absolute;
   top: 18px;
   right: 18px;
   color: rgba(255,255,255,.18);
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 900;
 }
 
 .mini-bottle {
   position: absolute;
-  top: 38px;
-  width: 92px;
+  top: 54px;
+  width: 104px;
   filter: drop-shadow(0 18px 18px rgba(0,0,0,.35));
+  transition: transform .3s ease;
+}
+
+.perfume-card:hover .mini-bottle {
+  transform: translateY(-4px) rotate(-2deg);
 }
 
 .mini-cap {
-  width: 42px;
-  height: 46px;
+  width: 44px;
+  height: 40px;
   margin: auto;
-  border-radius: 5px 5px 1px 1px;
-  background: linear-gradient(90deg, #111, #404147, #111);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(90deg, #101116, #505159 48%, #111216);
+}
+
+.mini-neck {
+  width: 26px;
+  height: 15px;
+  margin: auto;
+  background: linear-gradient(90deg, #71572e, #d2ad63 48%, #6b512b);
 }
 
 .mini-glass {
-  height: 155px;
+  height: 145px;
   position: relative;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255,255,255,.18);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--scent-color, var(--orange)) 42%, rgba(255,255,255,.12));
   border-radius: 9px 9px 14px 14px;
-  background: linear-gradient(90deg, rgba(255,255,255,.1), transparent 25%, rgba(0,0,0,.28)), #44101a;
+  background: linear-gradient(90deg, rgba(255,255,255,.14), transparent 24%, rgba(0,0,0,.28)), var(--bottle-color, #44101a);
+  box-shadow: inset 6px 0 12px rgba(255,255,255,.05), inset -5px 0 10px rgba(0,0,0,.24);
 }
 
-.card-moon .mini-glass { background: linear-gradient(90deg, rgba(255,255,255,.1), transparent 25%, rgba(0,0,0,.28)), #35215a; }
-.card-blue .mini-glass { background: linear-gradient(90deg, rgba(255,255,255,.1), transparent 25%, rgba(0,0,0,.28)), #183f64; }
-.card-pink .mini-glass { background: linear-gradient(90deg, rgba(255,255,255,.1), transparent 25%, rgba(0,0,0,.28)), #722044; }
+.mini-glass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16px;
+  width: 1px;
+  background: rgba(255,255,255,.13);
+}
 
-.mini-glass div {
+.card-blood .mini-glass { --bottle-color: #44101a; }
+.card-moon .mini-glass { --bottle-color: #35215a; }
+.card-blue .mini-glass { --bottle-color: #183f64; }
+.card-pink .mini-glass { --bottle-color: #722044; }
+
+.mini-glass strong {
+  position: relative;
+  margin-top: -20px;
+  color: #fff;
   font-size: 20px;
   font-weight: 950;
   letter-spacing: -0.12em;
+  text-shadow: 0 2px 8px rgba(0,0,0,.65);
 }
 
 .mini-glass span { color: var(--orange); }
 
+.mini-glass small {
+  position: absolute;
+  right: 5px;
+  bottom: 14px;
+  left: 5px;
+  color: rgba(255,255,255,.9);
+  font-size: 6px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .04em;
+}
+
+.perfume-details {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .perfume-card h3 {
-  margin: 12px 0 4px;
-  font-size: 17px;
+  max-width: 100%;
+  margin: 0;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.5;
   text-wrap: balance;
 }
 
-.perfume-card p {
-  margin: 0;
+.fragrance-mood {
+  margin: 3px 0 10px;
   color: #aaaab0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
+.note-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.note-list span {
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--scent-color, var(--orange)) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--scent-color, var(--orange)) 9%, transparent);
+  color: #e6e2df;
+  font-size: 10px;
+  line-height: 1.3;
+}
 .order-section {
   display: grid;
   grid-template-columns: 1fr 480px;
@@ -762,6 +937,7 @@ footer p {
   .hero-content { min-width: 0; text-align: left; }
   .hero-visual { height: 470px; }
   .hero h1 { max-width: 620px; }
+  .hero-scent-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: -22px; }
   .benefits { grid-template-columns: repeat(2, 1fr); }
   .benefits div:nth-child(2) { border-right: 0; }
   .benefits div:nth-child(-n+2) { border-bottom: 1px solid rgba(255,255,255,.08); }
@@ -796,10 +972,15 @@ footer p {
   .benefits strong { font-size: 21px; }
   .collection { padding: 80px 16px; }
   .perfume-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .perfume-card { min-height: 340px; padding: 20px 10px; }
-  .mini-bottle { transform: scale(.86); }
+  .perfume-card { min-height: 410px; padding: 20px 10px; }
+  .card-kicker { top: 15px; left: 10px; font-size: 7px; letter-spacing: .08em; }
+  .card-number { top: 12px; right: 10px; font-size: 21px; }
+  .mini-bottle { top: 48px; transform: scale(.86); }
+  .perfume-details { min-height: 138px; }
   .perfume-card h3 { font-size: 15px; line-height: 1.5; }
-  .perfume-card p { font-size: 12px; }
+  .fragrance-mood { margin-bottom: 8px; font-size: 12px; }
+  .note-list { gap: 4px; }
+  .note-list span { padding: 4px 7px; font-size: 9px; }
   .order-section { padding: 70px 16px; }
   .order-card { padding: 20px 16px; }
   .section-heading h2,
@@ -810,6 +991,11 @@ footer p {
   .hero-actions { flex-wrap: wrap; }
   .primary-button { flex: 1 1 190px; }
   .price { margin-left: auto; }
+  .hero-scent-item { gap: 8px; padding: 10px 9px; }
+  .hero-scent-number { flex-basis: 26px; width: 26px; height: 26px; }
+  .hero-scent-item strong { font-size: 11px; }
+  .hero-scent-item small { font-size: 9px; }
+  .note-list span { padding: 4px 6px; }
 }
 
 .hero-product-image {
