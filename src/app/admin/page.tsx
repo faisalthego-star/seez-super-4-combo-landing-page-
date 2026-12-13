@@ -212,6 +212,26 @@ export default function AdminPage() {
             <input type="url" placeholder="https://example.com/product.jpg" value={settings.productImageUrl} onChange={(event) => setSettings({ ...settings, productImageUrl: event.target.value })} />
             <small>খালি রাখলে বর্তমান illustrated product display দেখাবে।</small>
           </label>
+          <div className="admin-wide-field admin-product-images">
+            <p>৫টি প্রোডাক্ট আইটেমের ছবি</p>
+            {settings.productItems.map((item, index) => (
+              <label key={`${item.name}-${index}`}>
+                {index + 1}. {item.name || `প্রোডাক্ট ${index + 1}`} image URL (HTTPS)
+                <input
+                  type="url"
+                  placeholder="https://example.com/perfume.jpg"
+                  value={item.imageUrl}
+                  onChange={(event) => {
+                    const productItems = settings.productItems.map((product, productIndex) =>
+                      productIndex === index ? { ...product, imageUrl: event.target.value } : product,
+                    );
+                    setSettings({ ...settings, productItems });
+                  }}
+                />
+              </label>
+            ))}
+            <small>প্রতিটি আইটেমের ছবির HTTPS লিংক দিন। ছবি না দিলে সেই আইটেমের illustrated bottle দেখাবে।</small>
+          </div>
           <label>WhatsApp নম্বর (880সহ)
             <input inputMode="numeric" pattern="8801[0-9]{9}" value={settings.whatsappNumber} onChange={(event) => setSettings({ ...settings, whatsappNumber: event.target.value })} required />
           </label>

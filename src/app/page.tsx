@@ -25,37 +25,6 @@ declare global {
 const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "";
 const metaPixelEnabled = /^\d+$/.test(metaPixelId);
 
-const perfumes = [
-  {
-    name: "Vampire Blood",
-    label: "VAMPIRE BLOOD",
-    mood: "Dark & seductive",
-    profile: ["Dark", "Warm", "Seductive"],
-    tone: "blood",
-  },
-  {
-    name: "Moon Monster",
-    label: "MOON MONSTER",
-    mood: "Fresh & mysterious",
-    profile: ["Fresh", "Cool", "Mysterious"],
-    tone: "moon",
-  },
-  {
-    name: "Love You — Men's",
-    label: "LOVE YOU MEN",
-    mood: "Men's signature",
-    profile: ["Clean", "Signature", "Confident"],
-    tone: "blue",
-  },
-  {
-    name: "Love You — Women's",
-    label: "LOVE YOU WOMEN",
-    mood: "Women's elegance",
-    profile: ["Soft", "Feminine", "Elegant"],
-    tone: "pink",
-  },
-];
-
 export default function Home() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -63,6 +32,9 @@ export default function Home() {
   const [confirmation, setConfirmation] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const perfumes = siteSettings.productItems?.length === 5
+    ? siteSettings.productItems
+    : defaultSiteSettings.productItems;
   const pendingMetaPixelEvents = useRef<
     Array<{ eventName: MetaPixelEventName; data: MetaPixelEventData }>
   >([]);
@@ -212,8 +184,8 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-visual" aria-label="SEEZ Super 4 perfume combo">
-          <div className="offer-ring">SUPER<br /><b>4</b></div>
+        <div className="hero-visual" aria-label="SEEZ Super 5 perfume combo">
+          <div className="offer-ring">SUPER<br /><b>5</b></div>
           {siteSettings.productImageUrl ? (
             <div
               className="hero-product-image"
@@ -241,7 +213,7 @@ export default function Home() {
             Surprise Gift
           </div>
         </div>
-        <div className="hero-scent-rail" aria-label="Four perfume scent profiles">
+        <div className="hero-scent-rail" aria-label="Five perfume scent profiles">
           {perfumes.map((perfume, index) => (
             <div className={`hero-scent-item scent-${perfume.tone}`} key={perfume.name}>
               <span className="hero-scent-number">0{index + 1}</span>
@@ -255,16 +227,16 @@ export default function Home() {
       </section>
 
       <section className="benefits" aria-label="Offer benefits">
-        <div><strong>৪টি</strong><span>ভিন্ন পারফিউম</span></div>
+        <div><strong>৫টি</strong><span>ভিন্ন পারফিউম</span></div>
         <div><strong>১০ml</strong><span>প্রতি পারফিউম</span></div>
-        <div><strong>৪০ml</strong><span>মোট ভলিউম</span></div>
+        <div><strong>৫০ml</strong><span>মোট ভলিউম</span></div>
         <div><strong>{siteSettings.price}৳</strong><span>একটি বক্সে</span></div>
       </section>
 
       <section className="collection" id="collection">
         <div className="section-heading">
           <p>THE COLLECTION</p>
-          <h2>চারটি ভিন্ন <span>মুড</span></h2>
+          <h2>পাঁচটি ভিন্ন <span>মুড</span></h2>
         </div>
         <div className="perfume-grid">
           {perfumes.map((perfume, index) => (
@@ -274,14 +246,23 @@ export default function Home() {
                 10 ML · FRAGRANCE
               </div>
               <div className="card-number">0{index + 1}</div>
-              <div className="mini-bottle">
-                <div className="mini-cap" />
-                <div className="mini-neck" />
-                <div className="mini-glass">
-                  <strong>S<span>EE</span>Z</strong>
-                  <small>{perfume.label}</small>
+              {perfume.imageUrl ? (
+                <div
+                  className="perfume-card-image"
+                  role="img"
+                  aria-label={perfume.name}
+                  style={{ backgroundImage: `url(${JSON.stringify(perfume.imageUrl)})` }}
+                />
+              ) : (
+                <div className="mini-bottle">
+                  <div className="mini-cap" />
+                  <div className="mini-neck" />
+                  <div className="mini-glass">
+                    <strong>S<span>EE</span>Z</strong>
+                    <small>{perfume.label}</small>
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="perfume-details">
                 <h3>{perfume.name}</h3>
                 <p className="fragrance-mood">{perfume.mood}</p>
@@ -318,7 +299,7 @@ export default function Home() {
             <form onSubmit={submitOrder}>
               <div className="form-head">
                 <div>
-                  <small>SEEZ SUPER 4 COMBO</small>
+                  <small>{siteSettings.productName}</small>
                   <strong>৳{siteSettings.price * selectedQuantity}</strong>
                 </div>
                 <span>FREE DELIVERY</span>

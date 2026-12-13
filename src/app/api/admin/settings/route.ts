@@ -14,6 +14,23 @@ function validImageUrl(value: unknown): value is string {
   }
 }
 
+function validProductItems(value: unknown): value is NonNullable<SiteSettings["productItems"]> {
+  if (!Array.isArray(value) || value.length !== 5) return false;
+  return value.every((item) => {
+    if (!item || typeof item !== "object") return false;
+    const product = item as Record<string, unknown>;
+    return (
+      typeof product.name === "string" && product.name.length > 0 && product.name.length <= 100 &&
+      typeof product.label === "string" && product.label.length <= 100 &&
+      typeof product.mood === "string" && product.mood.length <= 100 &&
+      typeof product.tone === "string" && product.tone.length <= 30 &&
+      Array.isArray(product.profile) && product.profile.length <= 5 &&
+      product.profile.every((trait) => typeof trait === "string" && trait.length <= 30) &&
+      validImageUrl(product.imageUrl)
+    );
+  });
+}
+
 export async function POST(request: Request) {
   if (!(await isAdminRequest())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -39,6 +56,7 @@ export async function POST(request: Request) {
     typeof settings.price !== "number" || !Number.isInteger(settings.price) || settings.price < 1 || settings.price > 1_000_000 ||
     typeof settings.buttonLabel !== "string" || settings.buttonLabel.length > 60 ||
     !validImageUrl(settings.productImageUrl) ||
+    !validProductItems(settings.productItems) ||
     typeof settings.whatsappNumber !== "string" || !/^8801\d{9}$/.test(settings.whatsappNumber)
   ) {
     return NextResponse.json({ error: "সেটিংসের কোনো তথ্য সঠিক নয়" }, { status: 400 });

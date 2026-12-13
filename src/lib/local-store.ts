@@ -62,7 +62,14 @@ async function readStore(): Promise<Store> {
     return {
       ...emptyStore(),
       ...parsed,
-      settings: { ...defaultSiteSettings, ...parsed.settings as Partial<SiteSettings> },
+      settings: {
+        ...defaultSiteSettings,
+        ...(parsed.settings as Partial<SiteSettings>),
+        productItems: Array.isArray((parsed.settings as Partial<SiteSettings>).productItems)
+          && (parsed.settings as Partial<SiteSettings>).productItems?.length === 5
+          ? (parsed.settings as Partial<SiteSettings>).productItems
+          : defaultSiteSettings.productItems,
+      },
     } as Store;
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") {
