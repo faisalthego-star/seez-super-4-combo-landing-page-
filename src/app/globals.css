@@ -772,3 +772,219 @@ footer p {
   .order-section { padding: 70px 16px; }
   .order-card { padding: 20px 16px; }
 }
+
+.hero-product-image {
+  position: relative;
+  z-index: 3;
+  width: min(440px, 90%);
+  height: 410px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px;
+  background-color: rgba(15,16,20,.68);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  box-shadow: 0 24px 70px rgba(0,0,0,.4);
+}
+
+.whatsapp-order-link {
+  margin-top: 6px;
+  padding: 12px 16px;
+  border-radius: 3px;
+  background: #1d9e59;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.admin-shell {
+  min-height: 100vh;
+  padding: 0 max(20px, calc((100vw - 1200px) / 2)) 50px;
+  background: #0c0d11;
+  color: #f5f3ee;
+}
+
+.admin-login-shell {
+  display: grid;
+  place-items: center;
+}
+
+.admin-login-card {
+  width: min(420px, 100%);
+  padding: 34px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: #17181e;
+  box-shadow: 0 24px 70px rgba(0,0,0,.3);
+}
+
+.admin-back-link,
+.admin-view-link {
+  color: #aaaab2;
+  font-size: 12px;
+}
+
+.admin-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--orange);
+  font-size: 20px;
+  font-weight: 950;
+  letter-spacing: -.06em;
+}
+
+.admin-mark span {
+  padding: 4px 6px;
+  border: 1px solid rgba(255,173,16,.4);
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+
+.admin-login-card .admin-mark { margin-top: 42px; }
+.admin-login-card h1 { margin: 15px 0 5px; font-size: 30px; }
+.admin-login-card > p { margin: 0 0 28px; color: #999ba3; font-size: 13px; }
+
+.admin-login-card label,
+.admin-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #c4c5ca;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-login-card input,
+.admin-form-grid input,
+.admin-form-grid textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 3px;
+  outline: none;
+  background: #101116;
+  color: #fff;
+}
+
+.admin-form-grid textarea { min-height: 95px; resize: vertical; }
+.admin-login-card input:focus,
+.admin-form-grid input:focus,
+.admin-form-grid textarea:focus { border-color: var(--orange); }
+
+.admin-primary-button,
+.admin-secondary-button,
+.admin-logout {
+  min-height: 43px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--orange);
+  color: #141414;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.admin-login-card .admin-primary-button { width: 100%; margin-top: 18px; }
+.admin-primary-button:disabled { cursor: wait; opacity: .7; }
+
+.admin-topbar {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.admin-topbar > div { display: flex; align-items: center; gap: 18px; }
+.admin-logout {
+  min-height: 35px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: transparent;
+  color: #ddd;
+  font-size: 11px;
+}
+
+.admin-heading { padding: 38px 0 24px; }
+.admin-heading p,
+.admin-section-heading > div > p,
+.admin-courier > p {
+  margin: 0 0 7px;
+  color: var(--orange);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .2em;
+}
+
+.admin-heading h1 { margin: 0; font-size: 42px; letter-spacing: -.05em; }
+.admin-heading > span { display: inline-block; margin-top: 8px; color: #999ba3; font-size: 12px; }
+
+.admin-panel {
+  margin: 0 0 22px;
+  padding: 24px;
+  border: 1px solid rgba(255,255,255,.09);
+  background: #17181e;
+}
+
+.admin-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.admin-section-heading h2 { margin: 0; font-size: 21px; }
+.admin-secondary-button {
+  min-height: 35px;
+  border: 1px solid rgba(255,173,16,.35);
+  background: transparent;
+  color: var(--orange);
+  font-size: 11px;
+}
+
+.admin-table-wrap { overflow-x: auto; }
+.admin-orders { width: 100%; border-collapse: collapse; font-size: 12px; }
+.admin-orders th,
+.admin-orders td { padding: 13px 10px; border-bottom: 1px solid rgba(255,255,255,.07); text-align: left; vertical-align: top; }
+.admin-orders th { color: #8d9098; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.admin-orders td { color: #d3d3d7; }
+.admin-orders .order-id { color: var(--orange-2); font-weight: 900; white-space: nowrap; }
+.order-address { min-width: 160px; max-width: 240px; }
+.admin-orders .admin-empty { padding: 34px 10px; color: #92949b; text-align: center; }
+.admin-table-note { margin: 13px 0 0; color: #7f828b; font-size: 10px; }
+
+.admin-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.admin-wide-field { grid-column: 1 / -1; }
+.admin-form-grid small { color: #81848d; font-size: 10px; font-weight: 400; }
+.admin-courier {
+  margin-top: 28px;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: #121318;
+}
+
+.admin-courier h3 { margin: 0 0 8px; font-size: 16px; }
+.admin-security-note { display: block; margin: 0 0 17px; color: #91939b; font-size: 11px; line-height: 1.6; }
+.admin-courier .admin-security-note:last-child { margin: 14px 0 0; }
+.admin-form-grid .configured-badge { color: #65cf98; }
+.admin-save-button { margin-top: 22px; }
+
+.admin-banner { margin: 0 0 18px; padding: 12px 15px; border: 1px solid rgba(255,255,255,.1); font-size: 12px; }
+.admin-error { color: #ff9a9a; }
+.admin-success { color: #70dc9f; }
+.admin-loading { padding-top: 30vh; color: #a7a9b0; text-align: center; }
+.admin-footer { padding: 15px 0; color: #666971; text-align: center; font-size: 10px; letter-spacing: .1em; }
+
+@media (max-width: 700px) {
+  .admin-shell { padding-right: 14px; padding-left: 14px; }
+  .admin-panel { padding: 17px 13px; }
+  .admin-form-grid { grid-template-columns: 1fr; }
+  .admin-wide-field { grid-column: auto; }
+  .admin-courier { padding: 17px 13px; }
+  .admin-heading h1 { font-size: 34px; }
+  .admin-login-card { padding: 26px 20px; }
+  .admin-topbar > div { gap: 10px; }
+  .admin-orders { min-width: 880px; }
+  .hero-product-image { height: 340px; }
+}

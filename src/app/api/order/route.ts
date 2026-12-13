@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { callSheets } from "@/lib/google-sheets";
+import { defaultSiteSettings, type SiteSettings } from "@/lib/site-settings";
 
 type Order = {
   name: string;
@@ -13,37 +15,40 @@ type Order = {
 
 export async function POST(request: Request) {
   try {
-    const order = (await request.json()) as Order;
+    const body: unknown = await request.json();
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid order details" }, { status: 400 });
+    }
+    const order = body as Partial<Order>;
 
-    if (!order.name?.trim() || !/^01\d{9}$/.test(order.phone) || !order.address?.trim()) {
+    if (
+      typeof order.name !== "string" || !order.name.trim() ||
+      typeof order.phone !== "string" || !/^01\d{9}$/.test(order.phone) ||
+      typeof order.address !== "string" || !order.address.trim()
+    ) {
       return NextResponse.json(
         { error: "Invalid order details" },
         { status: 400 },
       );
     }
 
-    const webhookUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
-
-    if (webhookUrl) {
-      try {
-        await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...order,
-            createdAt: new Date().toISOString(),
-          }),
-        });
-      } catch {
-        console.error("Google Sheets webhook unavailable");
-      }
-    }
-
-    return NextResponse.json({ success: true });
+    const stored = await callSheets<{ settings?: Partial<SiteSettings> }>("publicSettings");
+    const settings = { ...defaultSiteSettings, ...stored.settings };
+    const result = await callSheets<{ orderNumber: string }>("createOrder", {
+      order: {
+        ...order,
+        product: settings.productName,
+        price: settings.price,
+        quantity: 1,
+        payment: "Cash on Delivery",
+        delivery: "Free",
+      },
+    });
+    return NextResponse.json({ success: true, orderNumber: result.orderNumber });
   } catch {
     return NextResponse.json(
-      { error: "Could not process order" },
-      { status: 500 },
+      { error: "অর্ডারটি Google Sheets-এ সেভ করা যায়নি" },
+      { status: 502 },
     );
   }
 }

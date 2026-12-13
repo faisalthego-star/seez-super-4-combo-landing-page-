@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { defaultSiteSettings, type SiteSettings } from "@/lib/site-settings";
 
 const perfumes = [
   { name: "Vampire Blood", note: "Dark & seductive", tone: "blood" },
@@ -13,6 +14,18 @@ const perfumes = [
 export default function Home() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(defaultSiteSettings);
+  const [confirmation, setConfirmation] = useState("");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
+
+  useEffect(() => {
+    fetch("/api/content", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { settings?: Partial<SiteSettings> }) => {
+        if (data.settings) setSiteSettings({ ...defaultSiteSettings, ...data.settings });
+      })
+      .catch(() => undefined);
+  }, []);
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,8 +37,8 @@ export default function Home() {
       name: String(formData.get("name") || ""),
       phone: String(formData.get("phone") || ""),
       address: String(formData.get("address") || ""),
-      product: "SEEZ Super 4 Combo",
-      price: 799,
+      product: siteSettings.productName,
+      price: siteSettings.price,
       quantity: 1,
       payment: "Cash on Delivery",
       delivery: "Free",
@@ -33,12 +46,18 @@ export default function Home() {
 
     setSubmitting(true);
 
+    const whatsappTab = window.open("about:blank", "_blank");
+    let orderNumber = "";
     try {
-      await fetch("/api/order", {
+      const response = await fetch("/api/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(order),
       });
+      if (response.ok) {
+        const result = await response.json() as { orderNumber?: string };
+        orderNumber = result.orderNumber || "";
+      }
     } catch {
       // WhatsApp remains the order fallback if the sheet webhook is unavailable.
     }
@@ -51,17 +70,21 @@ export default function Home() {
       `*Name:* ${order.name}`,
       `*Phone:* ${order.phone}`,
       `*Address:* ${order.address}`,
+      ...(orderNumber ? [`*Order ID:* ${orderNumber}`] : []),
       "*Payment:* Cash on Delivery",
       "*Delivery:* Free",
     ].join("\n");
 
+    const whatsappLink = `https://wa.me/${siteSettings.whatsappNumber}?text=${encodeURIComponent(message)}`;
+    setWhatsappUrl(whatsappLink);
+    if (whatsappTab) whatsappTab.location.replace(whatsappLink);
+    setConfirmation(
+      orderNumber
+        ? `অর্ডারটি সেভ হয়েছে। আপনার Order ID: ${orderNumber}`
+        : "অর্ডারটি Google Sheets-এ সেভ হয়নি। WhatsApp-এ মেসেজ পাঠিয়ে অর্ডারটি নিশ্চিত করুন।",
+    );
     setSubmitting(false);
     setSubmitted(true);
-    window.open(
-      `https://wa.me/8801892753543?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
   }
 
   return (
@@ -78,15 +101,15 @@ export default function Home() {
         <div className="hero-glow glow-two" />
         <div className="hero-content">
           <p className="eyebrow"><span /> LIMITED COMBO OFFER</p>
-          <h1>৪টি ভিন্ন <em>প্রিমিয়াম</em> পারফিউম</h1>
+          <h1>{siteSettings.headline}</h1>
           <p className="hero-copy">
-            প্রতিটি মুহূর্তের জন্য চারটি ইউনিক সিগনেচার—একটি প্রিমিয়াম বক্সে।
+            {siteSettings.description}
           </p>
           <div className="hero-actions">
-            <a className="primary-button" href="#order">আজই অর্ডার করুন <span>→</span></a>
+            <a className="primary-button" href="#order">{siteSettings.buttonLabel} <span>→</span></a>
             <div className="price">
               <small>সুপার অফার</small>
-              <strong><b>৳</b>799</strong>
+              <strong><b>৳</b>{siteSettings.price}</strong>
             </div>
           </div>
           <div className="trust-row">
@@ -98,19 +121,28 @@ export default function Home() {
 
         <div className="hero-visual" aria-label="SEEZ Super 4 perfume combo">
           <div className="offer-ring">SUPER<br /><b>4</b></div>
-          <div className="bottle-stage">
-            {perfumes.map((perfume, index) => (
-              <div className={`bottle bottle-${index + 1} ${perfume.tone}`} key={`${perfume.name}-${index}`}>
-                <div className="cap" />
-                <div className="bottle-neck" />
-                <div className="glass">
-                  <div className="liquid" />
-                  <span className="bottle-mark">S<span>EE</span>Z</span>
-                  <small>{index === 2 ? "LOVE YOU MEN" : index === 3 ? "LOVE YOU WOMEN" : perfume.name}</small>
+          {siteSettings.productImageUrl ? (
+            <div
+              className="hero-product-image"
+              role="img"
+              aria-label={siteSettings.productName}
+              style={{ backgroundImage: `url(${JSON.stringify(siteSettings.productImageUrl)})` }}
+            />
+          ) : (
+            <div className="bottle-stage">
+              {perfumes.map((perfume, index) => (
+                <div className={`bottle bottle-${index + 1} ${perfume.tone}`} key={`${perfume.name}-${index}`}>
+                  <div className="cap" />
+                  <div className="bottle-neck" />
+                  <div className="glass">
+                    <div className="liquid" />
+                    <span className="bottle-mark">S<span>EE</span>Z</span>
+                    <small>{index === 2 ? "LOVE YOU MEN" : index === 3 ? "LOVE YOU WOMEN" : perfume.name}</small>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
           <div className="gift-tag">
             <span>FREE</span>
             Surprise Gift
@@ -122,7 +154,7 @@ export default function Home() {
         <div><strong>৪টি</strong><span>ভিন্ন পারফিউম</span></div>
         <div><strong>১০ml</strong><span>প্রতি পারফিউম</span></div>
         <div><strong>৪০ml</strong><span>মোট ভলিউম</span></div>
-        <div><strong>৭৯৯৳</strong><span>একটি বক্সে</span></div>
+        <div><strong>{siteSettings.price}৳</strong><span>একটি বক্সে</span></div>
       </section>
 
       <section className="collection" id="collection">
@@ -162,8 +194,9 @@ export default function Home() {
           {submitted ? (
             <div className="success">
               <div className="success-icon">✓</div>
-              <h3>অর্ডারটি গ্রহণ করা হয়েছে!</h3>
-              <p>শীঘ্রই আমাদের প্রতিনিধি ফোনে যোগাযোগ করবেন।</p>
+              <h3>অর্ডার আপডেট</h3>
+              <p>{confirmation}</p>
+              {whatsappUrl && <a className="whatsapp-order-link" href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp-এ অর্ডার পাঠান ↗</a>}
               <button type="button" onClick={() => setSubmitted(false)}>আরেকটি অর্ডার</button>
             </div>
           ) : (
@@ -171,7 +204,7 @@ export default function Home() {
               <div className="form-head">
                 <div>
                   <small>SEEZ SUPER 4 COMBO</small>
-                  <strong>৳799</strong>
+                  <strong>৳{siteSettings.price}</strong>
                 </div>
                 <span>FREE DELIVERY</span>
               </div>
